@@ -64,6 +64,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countryTierInfo,
     countries,
   } = loaderData;
+  const isSignedIn = currentUser !== null;
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -125,9 +126,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <Hero stats={stats} isSignedIn={currentUser !== null} />
+      <Hero stats={stats} isSignedIn={isSignedIn} />
       <FeaturedCourses courses={featuredCourses} />
-      <SiteFooter isSignedIn={currentUser !== null} />
+      <SiteFooter isSignedIn={isSignedIn} />
 
       <DevUI
         users={users}
