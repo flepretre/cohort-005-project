@@ -19,7 +19,7 @@ beforeEach(() => {
   slugCounter = 0;
 });
 
-async function landing() {
+function landing() {
   return createLandingPage(db).get();
 }
 
@@ -47,7 +47,13 @@ function addCourse(
     status = CourseStatus.Published,
     createdAt = "2026-01-01T00:00:00.000Z",
     instructorId = instructor.id,
-  }: { status?: CourseStatus; createdAt?: string; instructorId?: number } = {}
+    inCategory = categoryId,
+  }: {
+    status?: CourseStatus;
+    createdAt?: string;
+    instructorId?: number;
+    inCategory?: number;
+  } = {}
 ) {
   slugCounter += 1;
   return db
@@ -58,7 +64,7 @@ function addCourse(
       description: `About ${title}`,
       salesCopy: markdown(title),
       instructorId,
-      categoryId,
+      categoryId: inCategory,
       status,
       createdAt,
     })
@@ -82,7 +88,11 @@ function addLessons(courseId: number, perModule: number[]) {
 }
 
 function addCategory(name: string) {
-  db.insert(schema.categories).values({ name, slug: name.toLowerCase() }).run();
+  return db
+    .insert(schema.categories)
+    .values({ name, slug: name.toLowerCase() })
+    .returning()
+    .get();
 }
 
 // ─── Featured courses ───
@@ -189,19 +199,29 @@ describe("stats", () => {
     expect((await landing()).stats.publishedCourses).toBe(3);
   });
 
-  it("counts every category", async () => {
-    addCategory("Design");
-    addCategory("Data");
+  it("counts only categories that have a published course", async () => {
+    addCourse("Design course", { inCategory: addCategory("Design").id });
+    addCourse("Data draft", {
+      status: CourseStatus.Draft,
+      inCategory: addCategory("Data").id,
+    });
+    addCategory("Empty");
 
-    expect((await landing()).stats.categories).toBe(3);
+    expect((await landing()).stats.categories).toBe(2);
   });
 
-  it("is all zeros apart from categories on an empty catalogue", async () => {
+  it("counts a category with several courses once", async () => {
+    addCourse("Second in the same category");
+
+    expect((await landing()).stats.categories).toBe(1);
+  });
+
+  it("is all zeros on an empty catalogue", async () => {
     db.delete(schema.courses).run();
 
     expect((await landing()).stats).toEqual({
       publishedCourses: 0,
-      categories: 1,
+      categories: 0,
       lessons: 0,
       instructors: 0,
     });

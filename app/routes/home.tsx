@@ -34,7 +34,7 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { featuredCourses, stats } = await landingPage.get();
+  const { featuredCourses, stats } = landingPage.get();
   const users = getAllUsers();
   const currentUserId = await getCurrentUserId(request);
   const currentUser = currentUserId ? getUserById(currentUserId) : null;

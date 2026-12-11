@@ -1,5 +1,5 @@
 import { db } from "~/db";
-import { getLandingPage, type Db } from "./lib/landing-page";
+import { getLandingPage, type Db, type LandingPage } from "./lib/landing-page";
 
 export type {
   FeaturedCourse,
@@ -17,10 +17,11 @@ export function createLandingPage(database: Db) {
   return {
     /**
      * The newest published courses, each with its lesson count, and the
-     * catalogue totals the page shows. Drafts and archived courses are
-     * never featured or counted, apart from the category total.
+     * catalogue totals the page shows. Every total counts published
+     * courses only, so drafts and archived courses are never featured or
+     * counted, and a category with no published course is not counted.
      */
-    get() {
+    get(): LandingPage {
       return getLandingPage(database);
     },
   };

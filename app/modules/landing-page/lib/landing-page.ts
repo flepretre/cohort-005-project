@@ -1,4 +1,4 @@
-import { count, desc, eq, inArray } from "drizzle-orm";
+import { count, countDistinct, desc, eq, inArray } from "drizzle-orm";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import * as schema from "~/db/schema";
 import {
@@ -70,36 +70,24 @@ function getLessonCounts(db: Db, courseIds: number[]): Map<number, number> {
   return new Map(rows.map((row) => [row.courseId, row.lessons]));
 }
 
-async function getStats(db: Db): Promise<LandingStats> {
-  const publishedInstructors = db
-    .selectDistinct({ id: courses.instructorId })
+function getStats(db: Db): LandingStats {
+  // An aggregate with no GROUP BY always returns exactly one row.
+  const [row] = db
+    .select({
+      publishedCourses: countDistinct(courses.id),
+      categories: countDistinct(courses.categoryId),
+      lessons: count(lessons.id),
+      instructors: countDistinct(courses.instructorId),
+    })
     .from(courses)
+    .leftJoin(modules, eq(modules.courseId, courses.id))
+    .leftJoin(lessons, eq(lessons.moduleId, modules.id))
     .where(isPublished)
-    .as("published_instructors");
-  const publishedLessons = db
-    .select({ id: lessons.id })
-    .from(lessons)
-    .innerJoin(modules, eq(lessons.moduleId, modules.id))
-    .innerJoin(courses, eq(modules.courseId, courses.id))
-    .where(isPublished)
-    .as("published_lessons");
-
-  const [publishedCourses, categoryCount, lessonCount, instructorCount] =
-    await Promise.all([
-      db.$count(courses, isPublished),
-      db.$count(categories),
-      db.$count(publishedLessons),
-      db.$count(publishedInstructors),
-    ]);
-  return {
-    publishedCourses,
-    categories: categoryCount,
-    lessons: lessonCount,
-    instructors: instructorCount,
-  };
+    .all();
+  return row;
 }
 
-export async function getLandingPage(db: Db): Promise<LandingPage> {
+export function getLandingPage(db: Db): LandingPage {
   const featured = getFeaturedCourses(db);
   const lessonCounts = getLessonCounts(
     db,
@@ -110,6 +98,6 @@ export async function getLandingPage(db: Db): Promise<LandingPage> {
       ...course,
       lessonCount: lessonCounts.get(course.id) ?? 0,
     })),
-    stats: await getStats(db),
+    stats: getStats(db),
   };
 }
