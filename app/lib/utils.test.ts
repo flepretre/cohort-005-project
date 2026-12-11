@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { daysSince, formatRelativeTime } from "./utils";
+import { daysSince, formatRelativeTime, pluralize } from "./utils";
 
 describe("formatRelativeTime", () => {
   beforeEach(() => {
@@ -42,5 +42,16 @@ describe("daysSince", () => {
 
   it("counts whole days", () => {
     expect(daysSince("2027-02-15T11:00:00Z")).toBe(3);
+  });
+});
+
+describe("pluralize", () => {
+  it("uses the singular for exactly one", () => {
+    expect(pluralize(1, "lesson", "lessons")).toBe("lesson");
+  });
+
+  it("uses the plural for zero and for more than one", () => {
+    expect(pluralize(0, "lesson", "lessons")).toBe("lessons");
+    expect(pluralize(2, "lesson", "lessons")).toBe("lessons");
   });
 });

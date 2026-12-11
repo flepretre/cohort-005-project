@@ -74,3 +74,12 @@ export function formatDuration(
   }
   return `${mStr}m`;
 }
+
+/** The word for `count` things: "Lesson" for 1, "Lessons" otherwise. */
+export function pluralize(
+  count: number,
+  singular: string,
+  plural: string
+): string {
+  return count === 1 ? singular : plural;
+}
