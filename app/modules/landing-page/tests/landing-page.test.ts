@@ -3,7 +3,7 @@ import { createTestDb, seedBaseData, type TestDb } from "~/test/setup";
 import * as schema from "~/db/schema";
 import { CourseStatus, UserRole } from "~/db/schema";
 import { markdown } from "~/lib/text";
-import { createLandingPage, FEATURED_COURSE_LIMIT } from "../index.server";
+import { createLandingPage } from "../index.server";
 
 let db: TestDb;
 let instructor: typeof schema.users.$inferSelect;
@@ -98,7 +98,7 @@ function addCategory(name: string) {
 // ─── Featured courses ───
 
 describe("featured courses", () => {
-  it("lists the newest published courses first, up to the limit", async () => {
+  it("lists the three newest published courses, newest first", async () => {
     db.delete(schema.courses).run();
     addCourse("Oldest", { createdAt: "2026-02-01T00:00:00.000Z" });
     addCourse("Newest", { createdAt: "2026-05-01T00:00:00.000Z" });
@@ -107,7 +107,6 @@ describe("featured courses", () => {
 
     const titles = (await landing()).featuredCourses.map((c) => c.title);
 
-    expect(FEATURED_COURSE_LIMIT).toBe(3);
     expect(titles).toEqual(["Newest", "Second", "Middle"]);
   });
 

@@ -35,7 +35,7 @@ export type LandingPage = {
   stats: LandingStats;
 };
 
-export const FEATURED_COURSE_LIMIT = 3;
+const FEATURED_COURSE_LIMIT = 3;
 
 const isPublished = eq(courses.status, CourseStatus.Published);
 
