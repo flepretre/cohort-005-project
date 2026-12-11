@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, GraduationCap, Layers, PlayCircle } from "lucide-react";
+import { pluralize } from "~/lib/utils";
 import type { LandingStats } from "~/modules/landing-page/index.server";
 
 function StatTile({
@@ -22,6 +23,33 @@ function StatTile({
   );
 }
 
+const STAT_TILES: {
+  key: keyof LandingStats;
+  icon: LucideIcon;
+  singular: string;
+  plural: string;
+}[] = [
+  {
+    key: "publishedCourses",
+    icon: BookOpen,
+    singular: "Course",
+    plural: "Courses",
+  },
+  { key: "lessons", icon: PlayCircle, singular: "Lesson", plural: "Lessons" },
+  {
+    key: "instructors",
+    icon: GraduationCap,
+    singular: "Instructor",
+    plural: "Instructors",
+  },
+  {
+    key: "categories",
+    icon: Layers,
+    singular: "Category",
+    plural: "Categories",
+  },
+];
+
 export function StatsPanel({ stats }: { stats: LandingStats }) {
   return (
     <div className="rounded-2xl border border-border bg-muted/50 p-4">
@@ -29,26 +57,14 @@ export function StatsPanel({ stats }: { stats: LandingStats }) {
         The catalogue today
       </p>
       <div className="grid grid-cols-2 gap-4">
-        <StatTile
-          icon={BookOpen}
-          value={stats.publishedCourses}
-          label={stats.publishedCourses === 1 ? "Course" : "Courses"}
-        />
-        <StatTile
-          icon={PlayCircle}
-          value={stats.lessons}
-          label={stats.lessons === 1 ? "Lesson" : "Lessons"}
-        />
-        <StatTile
-          icon={GraduationCap}
-          value={stats.instructors}
-          label={stats.instructors === 1 ? "Instructor" : "Instructors"}
-        />
-        <StatTile
-          icon={Layers}
-          value={stats.categories}
-          label={stats.categories === 1 ? "Category" : "Categories"}
-        />
+        {STAT_TILES.map(({ key, icon, singular, plural }) => (
+          <StatTile
+            key={key}
+            icon={icon}
+            value={stats[key]}
+            label={pluralize(stats[key], singular, plural)}
+          />
+        ))}
       </div>
     </div>
   );
